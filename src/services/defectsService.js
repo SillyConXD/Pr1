@@ -1,18 +1,18 @@
 import { defectsStorage } from './storageService.js'
 
 export const DEFECT_STATUS = {
-  NEW: 'new',
-  IN_PROGRESS: 'in_progress',
-  UNDER_REVIEW: 'under_review',
-  CLOSED: 'closed',
-  CANCELLED: 'cancelled'
+  NEW: 'Новый',
+  IN_PROGRESS: 'В процессе',
+  UNDER_REVIEW: 'Рассматриваемый',
+  CLOSED: 'Закрытый',
+  CANCELLED: 'Отмененный'
 }
 
 export const DEFECT_PRIORITY = {
-  LOW: 'low',
-  MEDIUM: 'medium',
-  HIGH: 'high',
-  CRITICAL: 'critical'
+  LOW: 'Низкий',
+  MEDIUM: 'Средний',
+  HIGH: 'Высокий',
+  CRITICAL: 'Критичный'
 }
 
 export const defectsService = {

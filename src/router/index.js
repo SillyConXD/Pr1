@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { authService } from '@/services/authService'
 
 const routes = [
   {
@@ -9,27 +8,28 @@ const routes = [
   {
     path: '/login',
     name: 'Login',
-    component: () => import('@/components/auth/Login.vue'),
-    meta: { requiresAuth: false }
+    component: () => import('@/components/auth/Login.vue')
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/components/auth/Register.vue')
   },
   {
     path: '/defects',
     name: 'Defects',
-    component: () => import('@/components/defects/DefectList.vue'),
-    meta: { requiresAuth: true }
-  },
-  {
-    path: '/projects',
-    name: 'Projects',
-    component: () => import('@/components/projects/ProjectList.vue'),
-    meta: { requiresAuth: true, permission: 'read' }
+    component: () => import('@/components/defects/DefectList.vue')
   },
   {
     path: '/reports',
-    name: 'Reports',
-    component: () => import('@/components/reports/Reports.vue'),
-    meta: { requiresAuth: true, permission: 'report' }
-  }
+    name: 'Reports', 
+    component: () => import('@/components/reports/Reports.vue')
+  },
+  {
+  path: '/projects',
+  name: 'Projects',
+  component: () => import('@/components/projects/ProjectList.vue')
+}
 ]
 
 const router = createRouter({
@@ -37,13 +37,13 @@ const router = createRouter({
   routes
 })
 
+// Защита маршрутов
 router.beforeEach((to, from, next) => {
-  const currentUser = authService.getCurrentUser()
+  const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null')
+  const publicPages = ['/login', '/register']
   
-  if (to.meta.requiresAuth && !currentUser) {
+  if (!publicPages.includes(to.path) && !currentUser) {
     next('/login')
-  } else if (to.meta.permission && currentUser && !authService.hasPermission(currentUser, to.meta.permission)) {
-    next('/defects')
   } else {
     next()
   }

@@ -2,13 +2,13 @@ import { userStorage } from './storageService.js'
 
 export const ROLES = {
   MANAGER: 'manager',
-  ENGINEER: 'engineer', 
+  ENGINEER: 'engineer',
   OBSERVER: 'observer'
 }
 
 export const PERMISSIONS = {
-  [ROLES.MANAGER]: ['read', 'write', 'delete', 'assign', 'export', 'report'],
-  [ROLES.ENGINEER]: ['read', 'write', 'update_own'],
+  [ROLES.MANAGER]: ['read', 'write', 'delete', 'assign', 'export', 'report', 'edit_all'],
+  [ROLES.ENGINEER]: ['read', 'write', 'update_own', 'edit_assigned', 'add_comment'],
   [ROLES.OBSERVER]: ['read', 'report']
 }
 
@@ -61,5 +61,24 @@ export const authService = {
   hasPermission(user, permission) {
     if (!user || !user.role) return false
     return PERMISSIONS[user.role]?.includes(permission) || false
+  },
+
+  // Проверка может ли пользователь редактировать дефект
+  canEditDefect(user, defect) {
+    if (!user) return false
+    
+    if (this.hasPermission(user, 'edit_all')) {
+      return true // Менеджер может редактировать все
+    }
+    
+    if (this.hasPermission(user, 'edit_assigned') && defect.assignee === user.name) {
+      return true // Инженер может редактировать назначенные ему дефекты
+    }
+    
+    if (this.hasPermission(user, 'update_own') && defect.createdBy === user.name) {
+      return true // Может редактировать свои дефекты
+    }
+    
+    return false
   }
 }

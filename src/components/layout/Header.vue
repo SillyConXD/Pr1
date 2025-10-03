@@ -1,21 +1,19 @@
 <template>
-  <header class="app-header">
+  <header class="header">
     <div class="container">
       <div class="header-content">
         <div class="logo">
           <h1>🚧 Управление дефектами</h1>
         </div>
-        
         <nav class="nav-menu">
-          <router-link to="/defects" class="nav-link">Дефекты</router-link>
-          <router-link to="/projects" class="nav-link" v-if="checkPermission('read')">Проекты</router-link>
-          <router-link to="/reports" class="nav-link" v-if="checkPermission('report')">Отчеты</router-link>
+          <router-link to="/projects">Проекты</router-link>
+          <router-link to="/defects">Дефекты</router-link>
+          <router-link to="/reports">Отчеты</router-link>
         </nav>
-
-        <div class="user-menu">
-          <span class="user-name">{{ user?.name }}</span>
-          <span class="user-role">({{ getUserRoleText(user?.role) }})</span>
-          <button @click="handleLogout" class="btn-logout">Выйти</button>
+        <div class="user-info">
+          <span class="user-name">{{ userName }}</span>
+          <span class="user-role">({{ userRole }})</span>
+          <button @click="logout" class="btn btn-danger">Выйти</button>
         </div>
       </div>
     </div>
@@ -23,45 +21,34 @@
 </template>
 
 <script>
-import { useAuthStore } from '@/stores/auth'
-import { useRouter } from 'vue-router'
-
 export default {
   name: 'Header',
-  setup() {
-    const authStore = useAuthStore()
-    const router = useRouter()
-
-    const handleLogout = () => {
-      authStore.logout()
-      router.push('/login')
-    }
-
-    const checkPermission = (permission) => {
-      return authStore.checkPermission(permission)
-    }
-
-    const getUserRoleText = (role) => {
+  computed: {
+    userName() {
+      const user = JSON.parse(localStorage.getItem('currentUser') || '{}')
+      return user.name || 'Пользователь'
+    },
+    userRole() {
+      const user = JSON.parse(localStorage.getItem('currentUser') || '{}')
       const roles = {
         manager: 'Менеджер',
         engineer: 'Инженер',
         observer: 'Наблюдатель'
       }
-      return roles[role] || role
+      return roles[user.role] || user.role
     }
-
-    return {
-      user: authStore.user,
-      handleLogout,
-      checkPermission,
-      getUserRoleText
+  },
+  methods: {
+    logout() {
+      localStorage.removeItem('currentUser')
+      this.$router.push('/login')
     }
   }
 }
 </script>
 
 <style scoped>
-.app-header {
+.header {
   background: #2c3e50;
   color: white;
   padding: 1rem 0;
@@ -70,7 +57,6 @@ export default {
   left: 0;
   right: 0;
   z-index: 1000;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
 .header-content {
@@ -80,8 +66,8 @@ export default {
 }
 
 .logo h1 {
-  font-size: 1.5rem;
   margin: 0;
+  font-size: 1.5rem;
 }
 
 .nav-menu {
@@ -89,7 +75,7 @@ export default {
   gap: 2rem;
 }
 
-.nav-link {
+.nav-menu a {
   color: white;
   text-decoration: none;
   padding: 0.5rem 1rem;
@@ -97,12 +83,12 @@ export default {
   transition: background-color 0.3s;
 }
 
-.nav-link:hover,
-.nav-link.router-link-active {
+.nav-menu a:hover,
+.nav-menu a.router-link-active {
   background-color: #34495e;
 }
 
-.user-menu {
+.user-info {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -117,20 +103,6 @@ export default {
   opacity: 0.8;
 }
 
-.btn-logout {
-  background: #e74c3c;
-  color: white;
-  border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.btn-logout:hover {
-  background: #c0392b;
-}
-
 @media (max-width: 768px) {
   .header-content {
     flex-direction: column;
@@ -139,6 +111,12 @@ export default {
   
   .nav-menu {
     gap: 1rem;
+  }
+  
+  .user-info {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
   }
 }
 </style>

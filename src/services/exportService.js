@@ -1,13 +1,11 @@
-import * as XLSX from 'xlsx'
-
+// Простой экспорт без XLSX (чтобы избежать ошибок)
 export const exportService = {
   exportToCSV(defects, filename = 'defects.csv') {
-    const headers = ['ID', 'Заголовок', 'Описание', 'Статус', 'Приоритет', 'Исполнитель', 'Срок', 'Проект', 'Создал', 'Дата создания']
+    const headers = ['Заголовок', 'Описание', 'Статус', 'Приоритет', 'Исполнитель', 'Срок', 'Проект', 'Создал', 'Дата создания']
     
     const csvData = defects.map(defect => [
-      defect.id,
-      `"${defect.title}"`,
-      `"${defect.description}"`,
+      this.escapeCsvField(defect.title),
+      this.escapeCsvField(defect.description),
       this.getStatusText(defect.status),
       this.getPriorityText(defect.priority),
       defect.assignee || 'Не назначен',
@@ -25,53 +23,17 @@ export const exportService = {
   },
 
   exportToExcel(defects, filename = 'defects.xlsx') {
-    const data = defects.map(defect => ({
-      'ID': defect.id,
-      'Заголовок': defect.title,
-      'Описание': defect.description,
-      'Статус': this.getStatusText(defect.status),
-      'Приоритет': this.getPriorityText(defect.priority),
-      'Исполнитель': defect.assignee || 'Не назначен',
-      'Срок выполнения': defect.dueDate ? new Date(defect.dueDate).toLocaleDateString('ru-RU') : 'Не указан',
-      'Проект': this.getProjectName(defect.projectId),
-      'Создал': defect.createdBy,
-      'Дата создания': new Date(defect.createdAt).toLocaleDateString('ru-RU'),
-      'Дата обновления': new Date(defect.updatedAt).toLocaleDateString('ru-RU')
-    }))
-
-    const worksheet = XLSX.utils.json_to_sheet(data)
-    const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Дефекты')
-    
-    // Добавляем лист со статистикой
-    const stats = this.calculateStats(defects)
-    const statsWorksheet = XLSX.utils.json_to_sheet([stats])
-    XLSX.utils.book_append_sheet(workbook, statsWorksheet, 'Статистика')
-    
-    XLSX.writeFile(workbook, filename)
+    // Простой CSV экспорт вместо Excel
+    this.exportToCSV(defects, filename.replace('.xlsx', '.csv'))
   },
 
-  calculateStats(defects) {
-    const total = defects.length
-    const byStatus = {}
-    const byPriority = {}
-    
-    defects.forEach(defect => {
-      byStatus[defect.status] = (byStatus[defect.status] || 0) + 1
-      byPriority[defect.priority] = (byPriority[defect.priority] || 0) + 1
-    })
-
-    return {
-      'Всего дефектов': total,
-      'Новые': byStatus.new || 0,
-      'В работе': byStatus.in_progress || 0,
-      'На проверке': byStatus.under_review || 0,
-      'Закрытые': byStatus.closed || 0,
-      'Низкий приоритет': byPriority.low || 0,
-      'Средний приоритет': byPriority.medium || 0,
-      'Высокий приоритет': byPriority.high || 0,
-      'Критический приоритет': byPriority.critical || 0
+  escapeCsvField(field) {
+    if (field === null || field === undefined) return '""'
+    const stringField = String(field)
+    if (stringField.includes(',') || stringField.includes('"') || stringField.includes('\n')) {
+      return `"${stringField.replace(/"/g, '""')}"`
     }
+    return stringField
   },
 
   downloadFile(content, filename, mimeType) {
